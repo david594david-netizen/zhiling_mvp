@@ -35,7 +35,7 @@
           }
         }
       }
-    }
+    };
   </script>
   <style>
     body {
@@ -43,7 +43,6 @@
       color: #1E293B;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Custom scrollbar for smoother UX */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -58,7 +57,6 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94A3B8;
     }
-    /* Pulse animation for voice recording simulation */
     @keyframes voicePulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.08); opacity: 0.85; }
@@ -157,7 +155,7 @@
               演練情境切換（長者端模擬）
             </h2>
             <p class="text-xs text-slate-600 leading-relaxed mb-4">
-              請選擇一位虛構演練長者，體驗簡報第 12 頁設計的<strong>大字體、三選項回報介面</strong>。送出後會<strong>即時同步</strong>至「據點工作台」。
+              請選擇一位虛構演練長者，體驗簡報第 12 頁設計的<strong>大字體、三選項回報介面</strong>。送出後會<strong>即時同步</strong>至「據點工作台」與 Google 試算表。
             </p>
             <label for="elder-selector" class="block text-xs font-semibold text-slate-700 mb-1.5">選擇模擬長者：</label>
             <select id="elder-selector" onchange="onElderSelectChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -332,6 +330,9 @@
           <button onclick="setStaffFilter('tracked')" id="filter-tracked" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">已追蹤</button>
         </div>
         <div class="flex items-center gap-2">
+          <button onclick="loadFromGoogleSheets(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-semibold hover:bg-emerald-100 transition">
+            <span>🔄</span> 重新同步試算表
+          </button>
           <button onclick="openPhoneFallbackModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs sm:text-sm font-semibold hover:bg-brand-100 transition">
             <span>☎️</span> 電話關懷代填
           </button>
@@ -357,7 +358,7 @@
           </div>
           <div class="bg-warm-50 border border-warm-200 rounded-2xl px-4 py-3 text-center shrink-0">
             <div class="text-xs text-slate-500 font-medium">團隊實作準備度</div>
-            <div id="guide-progress-text" class="text-2xl font-bold text-brand-700">25%</div>
+            <div id="guide-progress-text" class="text-2xl font-bold text-brand-700">75%</div>
           </div>
         </div>
 
@@ -617,7 +618,7 @@
           <h3 class="text-lg font-bold flex items-center gap-2">
             <span>☁️</span> 串接 Google Sheets 真實後端資料庫
           </h3>
-          <p class="text-xs text-emerald-100 mt-0.5">零成本、免架伺服器，評審可直接打開試算表查看即時回報與簽核紀錄</p>
+          <p class="text-xs text-emerald-100 mt-0.5">已內建團隊專屬部署網址，所有回報與簽核皆自動同步至試算表</p>
         </div>
         <button onclick="closeSheetsModal()" class="p-2 rounded-xl hover:bg-emerald-700 text-emerald-100 hover:text-white transition" aria-label="關閉">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -630,17 +631,17 @@
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <label for="sheets-url-input" class="text-sm font-bold text-emerald-950">Google Apps Script 網頁應用程式網址（Web App URL）</label>
-            <span id="sheets-modal-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">未連線（本機模式）</span>
+            <span id="sheets-modal-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">已連線</span>
           </div>
           <input type="url" id="sheets-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <p class="text-[11px] text-emerald-900/90 leading-relaxed">
-            💡 <strong>操作提醒：</strong>請將 <code>/exec</code> 網址貼在上方輸入框並點擊「儲存並測試連線」。若試算表剛建立為空，系統會自動幫您寫入 4 筆演練長者資料。
+            💡 <strong>操作提醒：</strong>系統已預設填入貴團隊的 <code>/exec</code> 網址。若試算表剛建立為空，連線時會自動寫入 4 筆演練長者資料。
           </p>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="saveAndTestSheetsUrl()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
               儲存並測試連線
             </button>
-            <button type="button" onclick="loadFromGoogleSheets(true)" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition">
+            <button type="button" onclick="loadFromGoogleSheets(false)" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition">
               ↓ 從試算表載入資料
             </button>
             <button type="button" onclick="pushAllToGoogleSheets()" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition">
@@ -654,7 +655,7 @@
 
         <!-- 四步驟部署指引 -->
         <div class="space-y-2.5">
-          <h4 class="font-bold text-slate-900">快速串接四步驟（約 3 分鐘完成）</h4>
+          <h4 class="font-bold text-slate-900">快速串接四步驟（供團隊備用重建參考）</h4>
           <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-2xl p-4 leading-relaxed">
             <li>新建一份 <strong>Google 試算表</strong>（建議命名為「智齡生活圈_MVP資料庫」）。</li>
             <li>點擊試算表上方選單：<strong>擴充功能 → Apps Script</strong>，刪除編輯器內預設程式碼。</li>
@@ -829,18 +830,1017 @@
       : DEFAULT_SHEETS_URL;
 
     // 內建可直接部署之 Google Apps Script 後端程式碼
-// ... existing code ... -->
+    const GAS_BACKEND_CODE = [
+      'function doGet(e) {',
+      '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+      '  var sheet = ensureStateSheet(ss);',
+      '  var rows = sheet.getDataRange().getValues();',
+      '  var elders = [];',
+      '  for (var i = 1; i < rows.length; i++) {',
+      '    if (rows[i][13]) {',
+      '      try {',
+      '        elders.push(JSON.parse(rows[i][13]));',
+      '      } catch (err) {}',
+      '    }',
+      '  }',
+      '  return ContentService.createTextOutput(JSON.stringify({ status: "ok", elders: elders }))',
+      '    .setMimeType(ContentService.MimeType.JSON);',
+      '}',
+      '',
+      'function doPost(e) {',
+      '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+      '  var stateSheet = ensureStateSheet(ss);',
+      '  var logSheet = ensureLogSheet(ss);',
+      '  var payload = JSON.parse(e.postData.contents);',
+      '',
+      '  if (payload.action === "init_all" && payload.elders) {',
+      '    stateSheet.clearContents();',
+      '    stateSheet.appendRow(["個案編號","姓名","年齡","居住狀況","主責人員","備援人員","工作台狀態","回報類型","最後回報時間","回報備註","AI結構化摘要","轉介服務","已確認承接","JSON備份"]);',
+      '    payload.elders.forEach(function(item) {',
+      '      stateSheet.appendRow(formatElderRow(item));',
+      '    });',
+      '    logSheet.appendRow([new Date(), "SYSTEM", "系統初始化", "同步上傳 " + payload.elders.length + " 筆演練資料", "系統"]);',
+      '  } else if (payload.elder) {',
+      '    var item = payload.elder;',
+      '    var rows = stateSheet.getDataRange().getValues();',
+      '    var foundRow = -1;',
+      '    for (var i = 1; i < rows.length; i++) {',
+      '      if (rows[i][0] === item.id) { foundRow = i + 1; break; }',
+      '    }',
+      '    var rowData = formatElderRow(item);',
+      '    if (foundRow > 0) {',
+      '      stateSheet.getRange(foundRow, 1, 1, rowData.length).setValues([rowData]);',
+      '    } else {',
+      '      stateSheet.appendRow(rowData);',
+      '    }',
+      '    logSheet.appendRow([',
+      '      new Date(),',
+      '      item.id,',
+      '      item.name,',
+      '      payload.action || "update",',
+      '      payload.detail || item.lastReportNote || "",',
+      '      payload.actor || item.primaryStaff',
+      '    ]);',
+      '  }',
+      '  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))',
+      '    .setMimeType(ContentService.MimeType.JSON);',
+      '}',
+      '',
+      'function ensureStateSheet(ss) {',
+      '  var s = ss.getSheetByName("Elders_State");',
+      '  if (!s) {',
+      '    s = ss.insertSheet("Elders_State");',
+      '    s.appendRow(["個案編號","姓名","年齡","居住狀況","主責人員","備援人員","工作台狀態","回報類型","最後回報時間","回報備註","AI結構化摘要","轉介服務","已確認承接","JSON備份"]);',
+      '  }',
+      '  return s;',
+      '}',
+      '',
+      'function ensureLogSheet(ss) {',
+      '  var s = ss.getSheetByName("Care_Logs");',
+      '  if (!s) {',
+      '    s = ss.insertSheet("Care_Logs");',
+      '    s.appendRow(["時間戳記","個案編號","長者姓名","操作動作","關懷紀錄與AI摘要","操作人員"]);',
+      '  }',
+      '  return s;',
+      '}',
+      '',
+      'function formatElderRow(e) {',
+      '  return [',
+      '    e.id, e.name, e.age, e.living, e.primaryStaff, e.backupStaff,',
+      '    e.workflowStatus, e.reportType, e.lastReportTime, e.lastReportNote,',
+      '    e.aiSummary || "", e.referral || "無需轉介", e.referralAccepted ? "是" : "否",',
+      '    JSON.stringify(e)',
+      '  ];',
+      '}'
+    ].join('\n');
+
+    // =========================================================================
+    // 2. 初始化與工具函式
+    // =========================================================================
+    window.onload = function () {
+      updateClock();
+      setInterval(updateClock, 30000);
+      const codePreviewEl = document.getElementById('gas-code-preview');
+      if (codePreviewEl) {
+        codePreviewEl.textContent = GAS_BACKEND_CODE;
+      }
+      updateSheetsStatusUI();
+      populateElderSelectors();
+      onElderSelectChange();
       renderStaffWorkbench();
       renderGuideView();
       if (sheetsUrl) {
         loadFromGoogleSheets(true);
       }
     };
-// ... existing code ... -->
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const clockEl = document.getElementById('elder-clock');
+      if (clockEl) clockEl.textContent = `今日 ${hh}:${mm}`;
+    }
+
+    function getCurrentTimeLabel() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `今日 ${hh}:${mm}`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bgMap = {
+        success: 'bg-slate-900 text-white border-brand-500',
+        warning: 'bg-amber-600 text-white border-amber-300',
+        error: 'bg-rose-600 text-white border-rose-300',
+        info: 'bg-brand-700 text-white border-brand-300'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border-l-4 text-sm font-medium transition-all duration-300 ${bgMap[type] || bgMap.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function resetDemoData() {
+      elders = JSON.parse(JSON.stringify(INITIAL_ELDERS));
+      guideSteps = JSON.parse(JSON.stringify(IMPLEMENTATION_STEPS_DATA));
+      selectedElderId = elders[0].id;
+      populateElderSelectors();
+      onElderSelectChange();
+      renderStaffWorkbench();
+      renderGuideView();
+      if (sheetsUrl) {
+        pushAllToGoogleSheets();
+      } else {
+        showToast('已重置所有本機演練資料為初始狀態', 'info');
+      }
+    }
+
+    // =========================================================================
+    // 3. Google Sheets 後端雙向同步邏輯
+    // =========================================================================
+    function updateSheetsStatusUI() {
+      const dot = document.getElementById('sheets-status-dot');
+      const label = document.getElementById('sheets-status-label');
+      const desktopBtn = document.getElementById('btn-sheets-desktop');
+      const mobileBtn = document.getElementById('btn-sheets-mobile');
+      const modalBadge = document.getElementById('sheets-modal-badge');
+      const urlInput = document.getElementById('sheets-url-input');
+
+      if (urlInput && sheetsUrl) {
+        urlInput.value = sheetsUrl;
+      }
+
+      if (sheetsUrl) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        if (label) label.textContent = 'Google Sheets 已連線';
+        if (desktopBtn) {
+          desktopBtn.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition';
+        }
+        if (mobileBtn) {
+          mobileBtn.textContent = '☁️ 已連線';
+        }
+        if (modalBadge) {
+          modalBadge.textContent = '已連線（即時同步中）';
+          modalBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
+        }
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        if (label) label.textContent = '串接 Google Sheets';
+        if (desktopBtn) {
+          desktopBtn.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition';
+        }
+        if (mobileBtn) {
+          mobileBtn.textContent = '☁️ 資料庫';
+        }
+        if (modalBadge) {
+          modalBadge.textContent = '未連線（本機模式）';
+          modalBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+        }
+      }
+    }
+
+    function openSheetsModal() {
+      updateSheetsStatusUI();
+      document.getElementById('sheets-modal').classList.remove('hidden');
+    }
+
+    function closeSheetsModal() {
+      document.getElementById('sheets-modal').classList.add('hidden');
+    }
+
     function disconnectSheets() {
       sheetsUrl = '';
       localStorage.setItem(SHEETS_STORAGE_KEY, '');
       updateSheetsStatusUI();
       showToast('已切換回本機演練模式', 'info');
     }
-// ... existing code ... -->
+
+    function normalizeAppsScriptUrl(rawUrl) {
+      let url = (rawUrl || '').trim();
+      if (!url) return '';
+      if (!/^https?:\/\//i.test(url)) {
+        url = 'https://' + url;
+      }
+      return url;
+    }
+
+    async function saveAndTestSheetsUrl() {
+      const inputEl = document.getElementById('sheets-url-input');
+      const normalized = normalizeAppsScriptUrl(inputEl.value);
+      if (!normalized) {
+        showToast('請先貼上 Google Apps Script 的 /exec 網址', 'warning');
+        return;
+      }
+      inputEl.value = normalized;
+      sheetsUrl = normalized;
+      localStorage.setItem(SHEETS_STORAGE_KEY, sheetsUrl);
+      updateSheetsStatusUI();
+      await loadFromGoogleSheets(false);
+    }
+
+    async function loadFromGoogleSheets(silent = false) {
+      if (!sheetsUrl) {
+        if (!silent) showToast('尚未設定 Google Sheets 網址', 'warning');
+        return;
+      }
+      try {
+        if (!silent) showToast('正在從 Google 試算表同步資料...', 'info');
+        const res = await fetch(sheetsUrl, { method: 'GET', redirect: 'follow' });
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          if (Array.isArray(data.elders) && data.elders.length > 0) {
+            elders = data.elders;
+            if (!elders.some(e => e.id === selectedElderId)) {
+              selectedElderId = elders[0].id;
+            }
+            populateElderSelectors();
+            onElderSelectChange();
+            renderStaffWorkbench();
+            if (!silent) showToast(`已從 Google 試算表載入 ${elders.length} 筆個案資料`, 'success');
+          } else {
+            // 試算表剛建立尚未有資料，自動初始化上傳 4 筆演練資料
+            await pushAllToGoogleSheets(silent);
+          }
+        } else {
+          if (!silent) showToast('試算表回傳格式異常，請確認部署網址是否正確', 'error');
+        }
+      } catch (err) {
+        console.warn('Google Sheets 讀取訊息:', err);
+        if (!silent) {
+          showToast('無法讀取試算表，請確認 Apps Script「誰可以存取」已設為「所有人」', 'error');
+        }
+      }
+    }
+
+    async function pushAllToGoogleSheets(silent = false) {
+      if (!sheetsUrl) {
+        if (!silent) showToast('請先設定 Google Sheets 網址', 'warning');
+        return;
+      }
+      try {
+        await fetch(sheetsUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'init_all', elders })
+        });
+        if (!silent) showToast('已將 4 筆演練資料初始化寫入 Google 試算表！', 'success');
+      } catch (err) {
+        console.warn('Google Sheets 初始化寫入訊息:', err);
+        if (!silent) showToast('寫入試算表時發生網路錯誤，請檢查部署權限', 'error');
+      }
+    }
+
+    async function syncElderToSheets(elder, action, detail, actor) {
+      if (!sheetsUrl) return;
+      try {
+        await fetch(sheetsUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action,
+            elder,
+            detail,
+            actor
+          })
+        });
+      } catch (err) {
+        console.warn('單筆同步 Google Sheets 發生錯誤:', err);
+      }
+    }
+
+    function copyGasCode() {
+      const textarea = document.createElement('textarea');
+      textarea.value = GAS_BACKEND_CODE;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製 Google Apps Script 後端程式碼！', 'success');
+      } catch (err) {
+        showToast('複製失敗，請手動選取黑色區塊複製', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 4. 三大視角分頁切換
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['elder', 'staff', 'guide'].forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const tabBtn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          viewEl.classList.remove('hidden');
+          tabBtn.className = 'flex-1 md:flex-none whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-brand-700 shadow-sm';
+        } else {
+          viewEl.classList.add('hidden');
+          tabBtn.className = 'flex-1 md:flex-none whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      if (tab === 'staff') {
+        renderStaffWorkbench();
+      } else if (tab === 'guide') {
+        renderGuideView();
+      }
+    }
+
+    // =========================================================================
+    // 5. 視角一：長者端居家關懷回報介面邏輯
+    // =========================================================================
+    function populateElderSelectors() {
+      const selector = document.getElementById('elder-selector');
+      const phoneSelector = document.getElementById('phone-elder-select');
+      if (selector) {
+        selector.innerHTML = elders.map(e =>
+          `<option value="${e.id}" ${e.id === selectedElderId ? 'selected' : ''}>${e.name}（${e.age}歲｜${e.living}）</option>`
+        ).join('');
+      }
+      if (phoneSelector) {
+        phoneSelector.innerHTML = elders.map(e =>
+          `<option value="${e.id}">${e.name}（主責：${e.primaryStaff}）</option>`
+        ).join('');
+      }
+    }
+
+    function onElderSelectChange() {
+      const selector = document.getElementById('elder-selector');
+      if (selector) selectedElderId = selector.value;
+      const elder = elders.find(e => e.id === selectedElderId) || elders[0];
+      if (!elder) return;
+
+      document.getElementById('elder-greeting').textContent = `${elder.name}，您好！`;
+      document.getElementById('elder-profile-summary').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-900">${elder.name}（${elder.age}歲）</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">已簽署同意書</span>
+        </div>
+        <div><strong>居住型態：</strong>${elder.living}</div>
+        <div><strong>偏好管道：</strong>${elder.channel}</div>
+        <div><strong>主責／備援：</strong>${elder.primaryStaff} ／ ${elder.backupStaff}</div>
+      `;
+
+      // 重置長者端表單草稿
+      selectedElderResponse = null;
+      elderHabitsDraft = { ...elder.habits };
+      updateHabitButtonsUI();
+      updateResponseButtonsUI();
+      document.getElementById('elder-note-input').value = '';
+    }
+
+    function toggleDailyHabit(habitKey) {
+      elderHabitsDraft[habitKey] = !elderHabitsDraft[habitKey];
+      updateHabitButtonsUI();
+    }
+
+    function updateHabitButtonsUI() {
+      ['water', 'meal', 'med'].forEach(key => {
+        const btn = document.getElementById(`chk-${key}`);
+        if (!btn) return;
+        if (elderHabitsDraft[key]) {
+          btn.className = 'p-3 rounded-2xl border-2 border-brand-600 bg-brand-50 text-center transition shadow-sm';
+        } else {
+          btn.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-center transition hover:border-brand-400';
+        }
+      });
+    }
+
+    function selectElderResponse(respType) {
+      selectedElderResponse = respType;
+      updateResponseButtonsUI();
+    }
+
+    function updateResponseButtonsUI() {
+      const styles = {
+        reported: {
+          active: 'w-full text-left p-4 sm:p-5 rounded-2xl border-4 border-emerald-600 bg-emerald-100 transition flex items-center gap-4 shadow-md',
+          inactive: 'w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 transition flex items-center gap-4 shadow-sm'
+        },
+        need_contact: {
+          active: 'w-full text-left p-4 sm:p-5 rounded-2xl border-4 border-amber-600 bg-amber-100 transition flex items-center gap-4 shadow-md',
+          inactive: 'w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100/90 transition flex items-center gap-4 shadow-sm'
+        },
+        unavailable: {
+          active: 'w-full text-left p-4 sm:p-5 rounded-2xl border-4 border-slate-700 bg-slate-200 transition flex items-center gap-4 shadow-md',
+          inactive: 'w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-300 bg-white hover:bg-slate-100 transition flex items-center gap-4 shadow-sm'
+        }
+      };
+
+      ['reported', 'need_contact', 'unavailable'].forEach(type => {
+        const btn = document.getElementById(`btn-resp-${type}`);
+        if (!btn) return;
+        btn.className = (selectedElderResponse === type) ? styles[type].active : styles[type].inactive;
+      });
+    }
+
+    function simulateElderVoice() {
+      const btn = document.getElementById('btn-elder-voice');
+      const noteInput = document.getElementById('elder-note-input');
+      const sampleUtterances = {
+        reported: '今天早上我有記得吃血壓藥，也有喝溫開水，等一下會去社區公園散步。',
+        need_contact: '這兩天走路膝蓋有點痠痛，家裡青菜也吃完了，希望社工有空打電話給我。',
+        unavailable: '我現在準備要睡午覺休息了，下午四點以後再聯絡比較方便。',
+        default: '今天天氣不錯，我有乖乖吃早餐跟喝水，謝謝據點關心。'
+      };
+
+      btn.classList.add('animate-voice');
+      btn.querySelector('span').textContent = '語音辨識中...';
+
+      setTimeout(() => {
+        btn.classList.remove('animate-voice');
+        btn.querySelector('span').textContent = '模擬語音輸入';
+        const text = sampleUtterances[selectedElderResponse] || sampleUtterances.default;
+        noteInput.value = text;
+        showToast('已完成語音轉文字輸入', 'info');
+      }, 700);
+    }
+
+    // 瀏覽器即時麥克風語音辨識 (Web Speech API)
+    function startLiveVoiceInput(targetInputId, btnId) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('此瀏覽器不支援即時麥克風辨識，請改用「模擬語音輸入」或 Chrome 瀏覽器', 'warning');
+        return;
+      }
+      const btn = document.getElementById(btnId);
+      const target = document.getElementById(targetInputId);
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'zh-TW';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      const originalHtml = btn.innerHTML;
+      btn.classList.add('animate-voice', 'bg-rose-100', 'text-rose-800', 'border-rose-300');
+      btn.innerHTML = '<span>🔴 請開始說話...</span>';
+
+      recognition.onresult = function (event) {
+        const transcript = event.results[0][0].transcript;
+        target.value = target.value ? `${target.value} ${transcript}` : transcript;
+        showToast('麥克風語音辨識完成！', 'success');
+      };
+
+      recognition.onerror = function (event) {
+        showToast(`語音辨識未成功（${event.error}），可使用模擬語音按鈕演練`, 'warning');
+      };
+
+      recognition.onend = function () {
+        btn.classList.remove('animate-voice', 'bg-rose-100', 'text-rose-800', 'border-rose-300');
+        btn.innerHTML = originalHtml;
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        btn.classList.remove('animate-voice');
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    async function submitElderCheckin() {
+      if (!selectedElderResponse) {
+        showToast('請先點選「已回報」、「希望聯繫」或「不便回報」其中一項喔！', 'warning');
+        return;
+      }
+
+      const elder = elders.find(e => e.id === selectedElderId);
+      if (!elder) return;
+
+      const noteText = document.getElementById('elder-note-input').value.trim();
+      const timeLabel = getCurrentTimeLabel();
+
+      const defaultNotes = {
+        reported: '長者自主點選「已回報（我今天很好）」，無特殊異常。',
+        need_contact: '長者點選「希望聯繫（請打給我）」，請主責人員於服務時段內致電確認需求。',
+        unavailable: '長者點選「不便回報（稍後再聯絡）」，目前休息或外出中。'
+      };
+
+      elder.reportType = selectedElderResponse;
+      elder.lastReportTime = timeLabel;
+      elder.lastReportNote = noteText || defaultNotes[selectedElderResponse];
+      elder.habits = { ...elderHabitsDraft };
+
+      // 依簡報第 12 頁閉環規則決定工作台狀態
+      if (selectedElderResponse === 'reported' && !noteText) {
+        elder.workflowStatus = 'tracked';
+        elder.aiSummary = `【自主回報平安】${elder.name}於 ${timeLabel} 回報今日平安，已完成生活提醒確認。`;
+        elder.history.unshift({
+          time: timeLabel,
+          staff: '系統自動登錄（自主平安）',
+          summary: elder.aiSummary
+        });
+      } else {
+        elder.workflowStatus = 'pending';
+        elder.rawStaffNote = '';
+        elder.aiSummary = '';
+      }
+
+      renderStaffWorkbench();
+      await syncElderToSheets(elder, 'elder_checkin', elder.lastReportNote, elder.name);
+
+      const toastMsg = selectedElderResponse === 'need_contact'
+        ? `已送出「希望聯繫」通知！已同步至據點工作台「待確認」${sheetsUrl ? '與 Google 試算表' : ''}`
+        : `已成功送出 ${elder.name} 的今日關懷回報！`;
+      showToast(toastMsg, 'success');
+
+      // 重置輸入欄
+      selectedElderResponse = null;
+      updateResponseButtonsUI();
+      document.getElementById('elder-note-input').value = '';
+    }
+
+    // =========================================================================
+    // 6. 視角二：據點端關懷工作台與人工簽核閉環
+    // =========================================================================
+    function setStaffFilter(filter) {
+      currentFilter = filter;
+      ['all', 'pending', 'in_progress', 'tracked'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (!btn) return;
+        if (f === filter) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      renderStaffWorkbench();
+    }
+
+    function renderStaffWorkbench() {
+      const pendingCount = elders.filter(e => e.workflowStatus === 'pending').length;
+      const inProgressCount = elders.filter(e => e.workflowStatus === 'in_progress').length;
+      const trackedCount = elders.filter(e => e.workflowStatus === 'tracked').length;
+      const rate = elders.length ? Math.round((trackedCount / elders.length) * 100) : 0;
+
+      document.getElementById('stat-pending').textContent = pendingCount;
+      document.getElementById('stat-inprogress').textContent = inProgressCount;
+      document.getElementById('stat-tracked').textContent = trackedCount;
+      document.getElementById('stat-rate').textContent = `${rate}%`;
+
+      const badge = document.getElementById('nav-pending-badge');
+      if (badge) {
+        badge.textContent = pendingCount;
+        badge.classList.toggle('hidden', pendingCount === 0);
+      }
+
+      const listEl = document.getElementById('staff-case-list');
+      if (!listEl) return;
+
+      const filtered = currentFilter === 'all'
+        ? elders
+        : elders.filter(e => e.workflowStatus === currentFilter);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200 text-slate-500 text-sm">
+            目前此篩選狀態下無個案資料。
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadgeMap = {
+        pending: '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">● 待確認</span>',
+        in_progress: '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">◐ 處理中</span>',
+        tracked: '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ 已追蹤</span>'
+      };
+
+      const reportTypeLabelMap = {
+        reported: '😊 已回報平安',
+        need_contact: '📞 希望聯繫',
+        unavailable: '🌙 不便回報',
+        no_response: '⏰ 約定時段未回報'
+      };
+
+      listEl.innerHTML = filtered.map(elder => `
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-bold text-slate-900">${elder.name}</h3>
+                  <span class="text-xs text-slate-500">${elder.age}歲</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${elder.living}</p>
+              </div>
+              ${statusBadgeMap[elder.workflowStatus] || ''}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 font-semibold">${reportTypeLabelMap[elder.reportType] || '待確認'}</span>
+              <span class="text-slate-400">${elder.lastReportTime}</span>
+            </div>
+
+            <p class="text-xs text-slate-700 bg-warm-50 border border-warm-200 rounded-2xl p-3 leading-relaxed line-clamp-3">
+              ${elder.lastReportNote}
+            </p>
+
+            ${elder.referral && elder.referral !== '無需轉介' ? `
+              <div class="text-xs px-3 py-2 rounded-xl ${elder.referralAccepted ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'} font-medium">
+                轉介：${elder.referral}（${elder.referralAccepted ? '已確認承接' : '待確認承接'}）
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="text-[11px] text-slate-500">
+              主責：${elder.primaryStaff}
+            </div>
+            <button type="button" onclick="openCaseModal('${elder.id}')" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition shadow-sm">
+              ${elder.workflowStatus === 'tracked' ? '檢視／補充紀錄' : '處理與 AI 摘要'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. 個案處理 Modal、語音轉文字與 Gemini AI 結構化摘要
+    // =========================================================================
+    function openCaseModal(elderId) {
+      activeModalElderId = elderId;
+      const elder = elders.find(e => e.id === elderId);
+      if (!elder) return;
+
+      document.getElementById('modal-elder-name').textContent = elder.name;
+      document.getElementById('modal-elder-meta').textContent =
+        `${elder.age}歲｜${elder.living}｜主責：${elder.primaryStaff}｜備援：${elder.backupStaff}`;
+
+      const badge = document.getElementById('modal-status-badge');
+      const statusTextMap = {
+        pending: { text: '待確認', cls: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500 text-white' },
+        in_progress: { text: '處理中', cls: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white' },
+        tracked: { text: '已追蹤', cls: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-white' }
+      };
+      const st = statusTextMap[elder.workflowStatus] || statusTextMap.pending;
+      badge.textContent = st.text;
+      badge.className = st.cls;
+
+      document.getElementById('modal-report-time').textContent = elder.lastReportTime;
+      document.getElementById('modal-report-detail').textContent = elder.lastReportNote;
+
+      const habitsRow = document.getElementById('modal-habits-row');
+      habitsRow.innerHTML = [
+        `<span class="px-2 py-0.5 rounded-lg text-[11px] font-medium ${elder.habits.water ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">💧 喝水：${elder.habits.water ? '有' : '未勾選'}</span>`,
+        `<span class="px-2 py-0.5 rounded-lg text-[11px] font-medium ${elder.habits.meal ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">🍚 用餐：${elder.habits.meal ? '有' : '未勾選'}</span>`,
+        `<span class="px-2 py-0.5 rounded-lg text-[11px] font-medium ${elder.habits.med ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">💊 依醫囑服藥：${elder.habits.med ? '有' : '未勾選'}</span>`
+      ].join('');
+
+      document.getElementById('staff-raw-notes').value = elder.rawStaffNote || '';
+      document.getElementById('ai-summary-output').value = elder.aiSummary || '';
+      document.getElementById('referral-select').value = elder.referral || '無需轉介';
+      document.getElementById('referral-accepted-chk').checked = Boolean(elder.referralAccepted);
+      document.getElementById('signoff-verify-chk').checked = (elder.workflowStatus === 'tracked');
+      toggleReferralConfirm();
+
+      const historyEl = document.getElementById('modal-history-list');
+      if (elder.history && elder.history.length > 0) {
+        historyEl.innerHTML = elder.history.map(h => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span class="font-bold text-slate-700">${h.staff}</span>
+              <span>${h.time}</span>
+            </div>
+            <p class="text-slate-700 leading-relaxed whitespace-pre-line">${h.summary}</p>
+          </div>
+        `).join('');
+      } else {
+        historyEl.innerHTML = '<div class="text-slate-400 italic">尚無歷史簽核紀錄</div>';
+      }
+
+      document.getElementById('case-modal').classList.remove('hidden');
+    }
+
+    function closeCaseModal() {
+      document.getElementById('case-modal').classList.add('hidden');
+      activeModalElderId = null;
+    }
+
+    function toggleReferralConfirm() {
+      const val = document.getElementById('referral-select').value;
+      const box = document.getElementById('referral-confirm-box');
+      if (val && val !== '無需轉介') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('referral-accepted-chk').checked = false;
+      }
+    }
+
+    function simulateStaffSTT() {
+      const elder = elders.find(e => e.id === activeModalElderId);
+      const btn = document.getElementById('btn-staff-stt');
+      const notesEl = document.getElementById('staff-raw-notes');
+
+      const sttTemplates = {
+        E01: '下午致電王秀蘭阿嬤，阿嬤意識清楚、語氣穩定，表示這兩天右膝蓋稍微痠軟，不想提重物買菜，但家中乾糧與常備藥都足夠。已提醒上下樓梯扶好扶手，並詢問申請社區愛心送餐服務意願，阿嬤表示願意先試試看中午送餐。',
+        E02: '致電陳金水伯伯，伯伯表示上午忙著協助太太翻身擦澡所以沒聽到手機提醒，目前兩人均平安。伯伯提到連續照顧兩週有點腰痠疲累，同意本週由社工協助預約長照 1966 家庭照顧者喘息服務諮詢。',
+        E03: '下午 14:20 再次致電林玉梅奶奶，奶奶已從診所復健返家，精神很好，表示今晚女兒會帶晚餐回來。',
+        default: '已致電與長者本人確認近況，精神與食慾皆穩定，暫無緊急協助需求，持續維持例行關懷。'
+      };
+
+      btn.classList.add('animate-voice');
+      btn.querySelector('span').textContent = '語音轉文字中...';
+
+      setTimeout(() => {
+        btn.classList.remove('animate-voice');
+        btn.querySelector('span').textContent = '模擬語音轉文字（STT）';
+        notesEl.value = sttTemplates[elder?.id] || sttTemplates.default;
+        showToast('已完成訪談語音轉文字（STT）', 'info');
+      }, 650);
+    }
+
+    async function generateAISummary() {
+      const elder = elders.find(e => e.id === activeModalElderId);
+      if (!elder) return;
+
+      const rawNotes = document.getElementById('staff-raw-notes').value.trim();
+      if (!rawNotes) {
+        showToast('請先輸入訪談紀錄，或點擊「模擬語音轉文字（STT）」', 'warning');
+        return;
+      }
+
+      const methodEl = document.querySelector('input[name="contact-method"]:checked');
+      const contactMethod = methodEl ? methodEl.value : '電話關懷';
+      const btn = document.getElementById('btn-generate-ai');
+      const outputEl = document.getElementById('ai-summary-output');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span> <span>Gemini 3 Flash 整理中...</span>';
+
+      const systemPrompt = [
+        '你是台灣社區照顧關懷據點的「AI 智慧行政紀錄小幫手」。',
+        '請根據長者基本背景與工作人員的關懷訪談筆記，整理出客觀、精簡、可直接用於據點行政存檔的結構化關懷摘要。',
+        '【嚴格安全邊界】：',
+        '1. 絕對不可進行任何醫療疾病診斷。',
+        '2. 絕對不可建議調整藥物種類或劑量。',
+        '3. 語氣溫暖專業，使用繁體中文（台灣用語）。',
+        '請回傳純 JSON 格式，包含以下欄位：',
+        '- summaryText: 字串，包含【聯繫方式與近況】、【需求辨識】、【建議後續追蹤】三段式精簡摘要（約 80-130 字）。',
+        '- suggestedReferral: 字串，必須嚴格從以下五個選項中擇一：["無需轉介", "送餐服務（在地愛心餐飲）", "長照 1966 居家服務評估", "家庭照顧者喘息服務", "醫療交通接送協助"]。'
+      ].join('\n');
+
+      const userPrompt = [
+        `長者姓名：${elder.name}（${elder.age}歲，${elder.living}）`,
+        `今日回報狀態：${elder.lastReportNote}`,
+        `聯繫方式：${contactMethod}`,
+        `工作人員訪談紀錄：${rawNotes}`
+      ].join('\n');
+
+      try {
+        const apiKey = '';
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ parts: [{ text: userPrompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.3
+            }
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(rawText);
+
+        outputEl.value = parsed.summaryText || buildFallbackSummary(elder, contactMethod, rawNotes);
+        if (parsed.suggestedReferral) {
+          const refSelect = document.getElementById('referral-select');
+          const validOptions = Array.from(refSelect.options).map(o => o.value);
+          if (validOptions.includes(parsed.suggestedReferral)) {
+            refSelect.value = parsed.suggestedReferral;
+            toggleReferralConfirm();
+          }
+        }
+        showToast('已透過 Gemini 3 Flash 產生結構化摘要！', 'success');
+      } catch (err) {
+        // 離線或 API 額度受限時的平滑備援引擎，確保競賽 Demo 零中斷
+        console.warn('切換至本機備援摘要引擎:', err);
+        const fallback = buildFallbackSummary(elder, contactMethod, rawNotes);
+        outputEl.value = fallback.summaryText;
+        const refSelect = document.getElementById('referral-select');
+        refSelect.value = fallback.suggestedReferral;
+        toggleReferralConfirm();
+        showToast('已產生結構化關懷摘要（離線備援模式）', 'info');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>✨</span> <span>使用 Gemini AI 產生結構化摘要</span>';
+      }
+    }
+
+    function buildFallbackSummary(elder, contactMethod, rawNotes) {
+      let suggestedReferral = '無需轉介';
+      let needLine = '目前生活自理與安全狀況穩定，無急迫外部轉介需求。';
+      let actionLine = '維持例行居家關懷時段追蹤，提醒注意居家防跌與保暖。';
+
+      if (/送餐|買菜|青菜|三餐/.test(rawNotes)) {
+        suggestedReferral = '送餐服務（在地愛心餐飲）';
+        needLine = '因行動微痠不便外出採買，具短期餐食協助需求（非醫療處置）。';
+        actionLine = '協助連結在地愛心送餐服務並確認單位承接，下週持續電話追蹤適應情形。';
+      } else if (/喘息|照顧.*累|疲累/.test(rawNotes)) {
+        suggestedReferral = '家庭照顧者喘息服務';
+        needLine = '屬老老照顧家庭，主要照顧者反映照顧負荷較高，具喘息支持需求。';
+        actionLine = '協助轉介長照 1966 家庭照顧者喘息服務諮詢，並確認承接單位聯繫時段。';
+      } else if (/交通|回診|復健|接送/.test(rawNotes)) {
+        suggestedReferral = '醫療交通接送協助';
+        needLine = '有定期外出復健或回診之交通往返需求。';
+        actionLine = '提供長照交通接送資源資訊，並於約定時段確認返家安全。';
+      }
+
+      const summaryText = [
+        `【聯繫方式與近況】透過「${contactMethod}」確認${elder.name}目前安全無虞；${rawNotes}`,
+        `【需求辨識】${needLine}`,
+        `【建議後續追蹤】${actionLine}（※ 本摘要僅供行政參考，不含醫療診斷或用藥建議）`
+      ].join('\n');
+
+      return { summaryText, suggestedReferral };
+    }
+
+    async function saveCaseInProgress() {
+      const elder = elders.find(e => e.id === activeModalElderId);
+      if (!elder) return;
+
+      elder.rawStaffNote = document.getElementById('staff-raw-notes').value.trim();
+      elder.aiSummary = document.getElementById('ai-summary-output').value.trim();
+      elder.referral = document.getElementById('referral-select').value;
+      elder.referralAccepted = document.getElementById('referral-accepted-chk').checked;
+      elder.workflowStatus = 'in_progress';
+
+      const staffName = document.getElementById('signoff-name').value.trim() || elder.primaryStaff;
+      renderStaffWorkbench();
+      closeCaseModal();
+      await syncElderToSheets(elder, 'in_progress', elder.aiSummary || elder.rawStaffNote, staffName);
+      showToast(`已將 ${elder.name} 暫存為「處理中」`, 'info');
+    }
+
+    async function signOffCase() {
+      const elder = elders.find(e => e.id === activeModalElderId);
+      if (!elder) return;
+
+      const verifyChk = document.getElementById('signoff-verify-chk').checked;
+      if (!verifyChk) {
+        showToast('請先勾選「本人已核對 AI 摘要內容無誤，確認未含醫療診斷」才能完成簽核！', 'warning');
+        return;
+      }
+
+      const referralVal = document.getElementById('referral-select').value;
+      const referralAccepted = document.getElementById('referral-accepted-chk').checked;
+      if (referralVal !== '無需轉介' && !referralAccepted) {
+        showToast('依簡報第 10 頁閉環原則，有轉介資源時請先勾選「已聯繫受轉介單位並確認承接」！', 'warning');
+        return;
+      }
+
+      const staffName = document.getElementById('signoff-name').value.trim() || elder.primaryStaff;
+      const rawNote = document.getElementById('staff-raw-notes').value.trim();
+      const summaryText = document.getElementById('ai-summary-output').value.trim() || rawNote || '已完成人工聯繫確認安全無虞。';
+      const timeLabel = getCurrentTimeLabel();
+
+      elder.rawStaffNote = rawNote;
+      elder.aiSummary = summaryText;
+      elder.referral = referralVal;
+      elder.referralAccepted = referralAccepted;
+      elder.workflowStatus = 'tracked';
+
+      elder.history.unshift({
+        time: timeLabel,
+        staff: `${staffName}（人工簽核）`,
+        summary: `${summaryText}${referralVal !== '無需轉介' ? `\n[資源轉介] ${referralVal}（已確認承接）` : ''}`
+      });
+
+      renderStaffWorkbench();
+      renderGuideView();
+      closeCaseModal();
+      await syncElderToSheets(elder, 'signoff_tracked', summaryText, staffName);
+      showToast(`已完成人工覆核簽核！${elder.name} 已移至「已追蹤」`, 'success');
+    }
+
+    // =========================================================================
+    // 8. 電話關懷代填 Modal (保留非數位管道)
+    // =========================================================================
+    function openPhoneFallbackModal() {
+      populateElderSelectors();
+      document.getElementById('phone-note-input').value = '';
+      document.getElementById('phone-modal').classList.remove('hidden');
+    }
+
+    function closePhoneFallbackModal() {
+      document.getElementById('phone-modal').classList.add('hidden');
+    }
+
+    async function submitPhoneFallback() {
+      const elderId = document.getElementById('phone-elder-select').value;
+      const resultType = document.getElementById('phone-result-select').value;
+      const note = document.getElementById('phone-note-input').value.trim();
+      const elder = elders.find(e => e.id === elderId);
+      if (!elder) return;
+
+      const timeLabel = getCurrentTimeLabel();
+      const defaultPhoneNotes = {
+        reported: '【電話關懷代填】志工致電確認長者平安無事，無異常需求。',
+        need_contact: '【電話關懷代填】致電發現長者有生活或資源需求，請主責人員接手追蹤。',
+        unavailable: '【電話關懷代填】致電未接聽或外出中，安排稍後再撥。'
+      };
+
+      elder.reportType = resultType;
+      elder.lastReportTime = timeLabel;
+      elder.lastReportNote = note ? `【電話關懷代填】${note}` : defaultPhoneNotes[resultType];
+
+      if (resultType === 'reported') {
+        elder.workflowStatus = 'tracked';
+        elder.aiSummary = elder.lastReportNote;
+        elder.history.unshift({
+          time: timeLabel,
+          staff: '據點志工（電話關懷代填簽核）',
+          summary: elder.lastReportNote
+        });
+      } else {
+        elder.workflowStatus = 'pending';
+      }
+
+      renderStaffWorkbench();
+      closePhoneFallbackModal();
+      await syncElderToSheets(elder, 'phone_fallback', elder.lastReportNote, '據點志工（電話代填）');
+      showToast(`已登錄 ${elder.name} 的電話關懷紀錄！`, 'success');
+    }
+
+    // =========================================================================
+    // 9. 視角三：實作步驟與競賽指標互動清單
+    // =========================================================================
+    function toggleGuideStep(stepId) {
+      const step = guideSteps.find(s => s.id === stepId);
+      if (!step) return;
+      step.done = !step.done;
+      renderGuideView();
+    }
+
+    function renderGuideView() {
+      const container = document.getElementById('implementation-steps');
+      const progressText = document.getElementById('guide-progress-text');
+      const liveRateEl = document.getElementById('guide-live-rate');
+
+      const doneCount = guideSteps.filter(s => s.done).length;
+      const pct = Math.round((doneCount / guideSteps.length) * 100);
+      if (progressText) progressText.textContent = `${pct}%`;
+
+      const trackedCount = elders.filter(e => e.workflowStatus === 'tracked').length;
+      const liveRate = elders.length ? Math.round((trackedCount / elders.length) * 100) : 0;
+      if (liveRateEl) liveRateEl.textContent = `目前演練：${liveRate}%`;
+
+      if (!container) return;
+      container.innerHTML = guideSteps.map(step => `
+        <div onclick="toggleGuideStep('${step.id}')" class="cursor-pointer p-4 rounded-2xl border-2 transition ${step.done ? 'border-brand-500 bg-brand-50/40' : 'border-slate-200 bg-white hover:border-slate-300'} flex items-start gap-3.5">
+          <div class="mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${step.done ? 'bg-brand-600 text-white' : 'border-2 border-slate-300 bg-white'}">
+            ${step.done ? '✓' : ''}
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">${step.week}</span>
+              <h3 class="text-sm font-bold ${step.done ? 'text-brand-900' : 'text-slate-900'}">${step.title}</h3>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${step.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
